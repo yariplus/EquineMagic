@@ -130,8 +130,14 @@
   "message.equinemagic.manipulator.no_spectra": "The machine holds no Spectra.",
   "message.equinemagic.manipulator.placed_spectra": "You pour the Spectra into the machine.",
   "message.equinemagic.manipulator.spectra": "The machine holds %s mB of Spectra.",
+  "message.equinemagic.remote.other_dimension": "The cloud is in another dimension.",
+  "message.equinemagic.remote.out_of_range": "The cloud is out of range.",
   "message.equinemagic.research.irrelevant": "%s does not seem relevant to your research.",
   "tooltip.equinemagic.focus": "Focus: %s",
   "tooltip.equinemagic.last_cloud": "Last cloud: %s, %s, %s",
-  "tooltip.equinemagic.stored_spectra": "Spectra: %s mB"
+  "tooltip.equinemagic.last_cloud_dimension": "in %s",
+  "tooltip.equinemagic.stored_spectra": "Spectra: %s mB",
+  "tooltip.equinemagic.upgrade.dimensional": "Crosses dimensions",
+  "tooltip.equinemagic.upgrade.memory": "Remembers its cloud",
+  "tooltip.equinemagic.upgrade.range": "Range: %s blocks"
 }
