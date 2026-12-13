@@ -8,6 +8,7 @@ import com.yaricraft.equinemagic.enums.EEquineFoci;
 import com.yaricraft.equinemagic.enums.Foci;
 import com.yaricraft.equinemagic.network.CloudavatorPayload;
 import com.yaricraft.equinemagic.player.EquineMagicPlayer;
+import com.yaricraft.equinemagic.registry.ModBlockEntities;
 import com.yaricraft.equinemagic.registry.ModBlocks;
 import com.yaricraft.equinemagic.registry.ModDataComponents;
 import com.yaricraft.equinemagic.registry.ModEntities;
@@ -61,6 +62,8 @@ public class EquineMagicClient {
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(EquineMagic.MODID, "magic_bars"), EquineMagicClient::renderHud));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
+            event.registerBlockEntityRenderer(ModBlockEntities.SPECTRAL_CAULDRON.get(), context -> new MachineItemsRenderer<>(context, 0.85F));
+            event.registerBlockEntityRenderer(ModBlockEntities.EQUINE_CRAFTER.get(), context -> new MachineItemsRenderer<>(context, 1.3F));
             event.registerEntityRenderer(ModEntities.CHANGELING.get(), SkeletonRenderer::new);
             event.registerEntityRenderer(ModEntities.EQUINE_AURA.get(), BatRenderer::new);
             event.registerEntityRenderer(ModEntities.AURA_BOLT.get(), context -> new ThrownItemRenderer<>(context, 0.75F, true));
