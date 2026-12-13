@@ -14,11 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Breaking an equine statue darkens whoever broke it. */
-public class EquineStatueBlock extends Block {
+public class EquineStatueBlock extends ShapedBlock {
     public static final int DARKNESS_ON_BREAK = 50;
 
     public EquineStatueBlock(Properties properties) {
-        super(properties);
+        super(properties, ModShapes.STATUE);
     }
 
     @Override

@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/cross",
-  "textures": {
-    "cross": "equinemagic:block/spectral_cauldron"
-  }
+  "parent": "minecraft:block/cauldron"
 }

@@ -23,6 +23,7 @@ public class EquineMagic {
 
     public EquineMagic(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
+        com.yaricraft.equinemagic.gametest.ShapedBlockTests.init();
         ModItems.ITEMS.register(modBus);
         CloudRemoteTests.init();
         ModItems.TABS.register(modBus);
