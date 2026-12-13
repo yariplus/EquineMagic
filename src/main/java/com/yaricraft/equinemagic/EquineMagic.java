@@ -1,5 +1,6 @@
 package com.yaricraft.equinemagic;
 
+import com.yaricraft.equinemagic.gametest.CloudRemoteTests;
 import com.yaricraft.equinemagic.gametest.EquineMagicTests;
 import com.yaricraft.equinemagic.handler.DropHandler;
 import com.yaricraft.equinemagic.handler.PlayerHandler;
@@ -23,6 +24,7 @@ public class EquineMagic {
     public EquineMagic(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        CloudRemoteTests.init();
         ModItems.TABS.register(modBus);
         ModFluids.FLUID_TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);

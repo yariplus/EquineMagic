@@ -58,7 +58,7 @@ public final class EquineMagicTests {
         });
     }
 
-    private static void add(String name, int maxTicks, Consumer<GameTestHelper> test) {
+    static void add(String name, int maxTicks, Consumer<GameTestHelper> test) {
         TESTS.put(name, maxTicks);
         FUNCTIONS.register(name, () -> test);
     }
