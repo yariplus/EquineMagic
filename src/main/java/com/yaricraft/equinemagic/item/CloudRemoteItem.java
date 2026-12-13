@@ -4,6 +4,7 @@ import com.yaricraft.equinemagic.enums.ESpectralChip;
 import com.yaricraft.equinemagic.player.EquineMagicPlayer;
 import com.yaricraft.equinemagic.registry.ModDataComponents;
 import com.yaricraft.equinemagic.registry.ModItems;
+import com.yaricraft.equinemagic.world.CloudProtection;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -73,6 +74,9 @@ public class CloudRemoteItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
         if (action != ClickAction.SECONDARY || !slot.allowModification(player) || other.isEmpty()) return false;
         if (!applyUpgrade(self, other)) return false;
+        // A dome chip fitted to a remote that already has a cloud protects that cloud at once.
+        GlobalPos cloud = self.get(ModDataComponents.LAST_CLOUD);
+        if (cloud != null) protect(player, self, cloud);
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 1.2F);
         return true;
     }
@@ -97,7 +101,26 @@ public class CloudRemoteItem extends Item {
                 if (target.isEmpty()) target = stack;
             }
         }
-        if (!target.isEmpty()) target.set(ModDataComponents.LAST_CLOUD, GlobalPos.of(player.level().dimension(), cloud.immutable()));
+        if (target.isEmpty()) return;
+        GlobalPos stored = GlobalPos.of(player.level().dimension(), cloud.immutable());
+        GlobalPos previous = target.get(ModDataComponents.LAST_CLOUD);
+        if (previous != null && !previous.equals(stored)) release(player, target, previous);
+        target.set(ModDataComponents.LAST_CLOUD, stored);
+        protect(player, target, stored);
+    }
+
+    /** Protects {@code cloud} for {@code player} if {@code remote} has a dome chip. Does nothing on a client. */
+    private static void protect(Player player, ItemStack remote, GlobalPos cloud) {
+        if (!upgrades(remote).protection() || player.level().getServer() == null) return;
+        CloudProtection protection = CloudProtection.get(player.level().getServer(), cloud);
+        if (protection != null) protection.protect(cloud.pos(), player.getUUID());
+    }
+
+    /** Ends the protection {@code remote} gave {@code cloud}, when the remote lets go of it. */
+    private static void release(Player player, ItemStack remote, GlobalPos cloud) {
+        if (!upgrades(remote).protection() || player.level().getServer() == null) return;
+        CloudProtection protection = CloudProtection.get(player.level().getServer(), cloud);
+        if (protection != null) protection.release(cloud.pos());
     }
 
     @Override
@@ -124,7 +147,10 @@ public class CloudRemoteItem extends Item {
         double offsetY = target.getBlockState(pos.above()).isAir() ? 0.0 : 0.5;
         serverPlayer.teleportTo(target, pos.getX() + 0.5, pos.getY() + 1.015625 + offsetY, pos.getZ() + 0.5, Set.of(),
                 serverPlayer.getYRot(), serverPlayer.getXRot(), false);
-        if (!upgrades.memory()) stack.remove(ModDataComponents.LAST_CLOUD);
+        if (!upgrades.memory()) {
+            release(player, stack, cloud);
+            stack.remove(ModDataComponents.LAST_CLOUD);
+        }
         return InteractionResult.SUCCESS;
     }
 
@@ -140,5 +166,6 @@ public class CloudRemoteItem extends Item {
         if (upgrades.range() > 0) tooltip.accept(Component.translatable("tooltip.equinemagic.upgrade.range", range(stack)).withStyle(ChatFormatting.GOLD));
         if (upgrades.dimensional()) tooltip.accept(Component.translatable("tooltip.equinemagic.upgrade.dimensional").withStyle(ChatFormatting.GOLD));
         if (upgrades.memory()) tooltip.accept(Component.translatable("tooltip.equinemagic.upgrade.memory").withStyle(ChatFormatting.GOLD));
+        if (upgrades.protection()) tooltip.accept(Component.translatable("tooltip.equinemagic.upgrade.protection").withStyle(ChatFormatting.GOLD));
     }
 }

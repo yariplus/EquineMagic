@@ -7,13 +7,19 @@ import com.yaricraft.equinemagic.player.EquineMagicPlayer;
 import com.yaricraft.equinemagic.registry.ModBlocks;
 import com.yaricraft.equinemagic.registry.ModDataComponents;
 import com.yaricraft.equinemagic.registry.ModItems;
+import com.yaricraft.equinemagic.world.CloudProtection;
+import java.util.UUID;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
 
 /** Tests of the cloud remote and its upgrade chips. */
 public final class CloudRemoteTests {
@@ -27,6 +33,10 @@ public final class CloudRemoteTests {
         EquineMagicTests.add("remote_forgets_unless_it_has_memory", 20, CloudRemoteTests::remoteForgetsUnlessItHasMemory);
         EquineMagicTests.add("remote_range_grows_with_chips", 20, CloudRemoteTests::remoteRangeGrowsWithChips);
         EquineMagicTests.add("remote_crosses_dimensions_with_vortex_chip", 20, CloudRemoteTests::remoteCrossesDimensionsWithVortexChip);
+        EquineMagicTests.add("dome_chip_protects_connected_cloud", 20, CloudRemoteTests::domeChipProtectsConnectedCloud);
+        EquineMagicTests.add("protected_cloud_resists_other_players", 20, CloudRemoteTests::protectedCloudResistsOtherPlayers);
+        EquineMagicTests.add("protected_cloud_survives_explosion", 20, CloudRemoteTests::protectedCloudSurvivesExplosion);
+        EquineMagicTests.add("protected_cloud_stops_piston", 40, CloudRemoteTests::protectedCloudStopsPiston);
     }
 
     private static ItemStack chip(ESpectralChip chip, int count) {
@@ -76,7 +86,7 @@ public final class CloudRemoteTests {
         helper.assertTrue(!CloudRemoteItem.applyUpgrade(remote, silk), "a silk chip is not a remote upgrade");
         helper.assertValueEqual(silk.getCount(), 1, "silk chips left");
 
-        helper.assertValueEqual(CloudRemoteItem.upgrades(remote), new CloudRemoteUpgrades(3, true, false), "upgrades fitted");
+        helper.assertValueEqual(CloudRemoteItem.upgrades(remote), new CloudRemoteUpgrades(3, true, false, false), "upgrades fitted");
         helper.succeed();
     }
 
@@ -139,5 +149,89 @@ public final class CloudRemoteTests {
         helper.assertValueEqual(player.level().dimension(), Level.NETHER, "dimension with a vortex chip");
         helper.assertValueEqual(player.blockPosition(), cloud.above(), "player with a vortex chip");
         finish(helper, player);
+    }
+
+    /** A remote with a dome chip protects the cloud it holds, and only that one, for as long as it holds it. */
+    private static void domeChipProtectsConnectedCloud(GameTestHelper helper) {
+        BlockPos second = CLOUD.offset(-2, 0, 0);
+        helper.setBlock(CLOUD, ModBlocks.CLOUDAVATOR.get());
+        helper.setBlock(second, ModBlocks.CLOUDAVATOR.get());
+        BlockPos cloud = helper.absolutePos(CLOUD);
+        BlockPos other = helper.absolutePos(second);
+        CloudProtection protection = CloudProtection.get(helper.getLevel());
+        ServerPlayer player = playerWithRemote(helper);
+        ItemStack remote = player.getMainHandItem();
+
+        CloudRemoteItem.storeCloud(player, cloud);
+        helper.assertTrue(!protection.isProtected(helper.getLevel(), cloud), "a plain remote should not protect its cloud");
+
+        helper.assertTrue(CloudRemoteItem.applyUpgrade(remote, chip(ESpectralChip.DOME, 1)), "a dome chip should fit");
+        CloudRemoteItem.storeCloud(player, cloud);
+        helper.assertValueEqual(protection.owner(helper.getLevel(), cloud), player.getUUID(), "owner of the connected cloud");
+
+        CloudRemoteItem.storeCloud(player, other);
+        helper.assertTrue(!protection.isProtected(helper.getLevel(), cloud), "the cloud the remote left should be released");
+        helper.assertValueEqual(protection.owner(helper.getLevel(), other), player.getUUID(), "owner of the newly connected cloud");
+
+        useRemote(player);
+        helper.assertTrue(!protection.isProtected(helper.getLevel(), other), "a cloud the remote has forgotten should be released");
+        finish(helper, player);
+    }
+
+    /** Another player cannot break a protected cloud; its owner can, and that ends the protection. */
+    @SuppressWarnings("removal")
+    private static void protectedCloudResistsOtherPlayers(GameTestHelper helper) {
+        helper.setBlock(CLOUD, ModBlocks.CLOUDAVATOR.get());
+        BlockPos cloud = helper.absolutePos(CLOUD);
+        CloudProtection protection = CloudProtection.get(helper.getLevel());
+        ServerPlayer owner = playerWithRemote(helper);
+        ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+        protection.protect(cloud, owner.getUUID());
+
+        stranger.gameMode.destroyBlock(cloud);
+        helper.assertBlockPresent(ModBlocks.CLOUDAVATOR.get(), CLOUD);
+        helper.assertTrue(protection.isProtected(helper.getLevel(), cloud), "the cloud should stay protected after a stranger tries to break it");
+
+        owner.gameMode.destroyBlock(cloud);
+        helper.assertBlockPresent(Blocks.AIR, CLOUD);
+        helper.assertTrue(!protection.isProtected(helper.getLevel(), cloud), "breaking the cloud should end its protection");
+        stranger.level().getServer().getPlayerList().remove(stranger);
+        finish(helper, owner);
+    }
+
+    /** An explosion that destroys a plain cloudavator leaves a protected one beside it standing. */
+    private static void protectedCloudSurvivesExplosion(GameTestHelper helper) {
+        BlockPos guarded = new BlockPos(2, 1, 3);
+        BlockPos plain = new BlockPos(4, 1, 3);
+        helper.setBlock(guarded, ModBlocks.CLOUDAVATOR.get());
+        helper.setBlock(plain, ModBlocks.CLOUDAVATOR.get());
+        CloudProtection.get(helper.getLevel()).protect(helper.absolutePos(guarded), UUID.randomUUID());
+        BlockPos centre = helper.absolutePos(new BlockPos(3, 1, 3));
+        helper.getLevel().explode(null, centre.getX() + 0.5, centre.getY() + 0.5, centre.getZ() + 0.5, 4.0F, Level.ExplosionInteraction.TNT);
+        helper.assertBlockPresent(ModBlocks.CLOUDAVATOR.get(), guarded);
+        helper.assertBlockPresent(Blocks.AIR, plain);
+        CloudProtection.get(helper.getLevel()).release(helper.absolutePos(guarded));
+        helper.succeed();
+    }
+
+    /** A powered piston moves a plain cloudavator but not a protected one. */
+    private static void protectedCloudStopsPiston(GameTestHelper helper) {
+        // Two pistons facing east at x=2, each with a cloudavator in front and a redstone block behind.
+        BlockPos guarded = new BlockPos(3, 1, 1);
+        BlockPos plain = new BlockPos(3, 1, 5);
+        helper.setBlock(guarded, ModBlocks.CLOUDAVATOR.get());
+        helper.setBlock(plain, ModBlocks.CLOUDAVATOR.get());
+        CloudProtection.get(helper.getLevel()).protect(helper.absolutePos(guarded), UUID.randomUUID());
+        for (BlockPos cloud : new BlockPos[] {guarded, plain}) {
+            helper.setBlock(cloud.west(), Blocks.PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, helper.getAbsoluteDirection(Direction.EAST)));
+            helper.setBlock(cloud.west(2), Blocks.REDSTONE_BLOCK);
+        }
+        helper.runAfterDelay(10, () -> {
+            helper.assertBlockPresent(ModBlocks.CLOUDAVATOR.get(), plain.east());
+            helper.assertBlockPresent(ModBlocks.CLOUDAVATOR.get(), guarded);
+            helper.assertBlockPresent(Blocks.AIR, guarded.east());
+            CloudProtection.get(helper.getLevel()).release(helper.absolutePos(guarded));
+            helper.succeed();
+        });
     }
 }
