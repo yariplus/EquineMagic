@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "equinemagic:block_decor_0",
+    "P": "minecraft:diamond_pickaxe",
+    "H": "minecraft:hopper",
+    "C": "equinemagic:crystal_primatic"
+  },
+  "pattern": [
+    "DHD",
+    "DCD",
+    "DPD"
+  ],
+  "result": {
+    "id": "equinemagic:spectral_miner"
+  }
+}

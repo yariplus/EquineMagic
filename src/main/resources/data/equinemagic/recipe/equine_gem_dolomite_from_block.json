@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:block_dolomite"
+  ],
+  "result": {
+    "id": "equinemagic:equine_gem_dolomite",
+    "count": 9
+  }
+}

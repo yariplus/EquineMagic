@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:block_black_opal"
+  ],
+  "result": {
+    "id": "equinemagic:equine_gem_black_opal",
+    "count": 9
+  }
+}

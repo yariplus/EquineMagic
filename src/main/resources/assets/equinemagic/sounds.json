@@ -1,4 +1,7 @@
 {
-    "airRod": { "category":"neutral", "sounds":["airRod"] },
-    "pageturn": { "category":"master", "sounds":["pageturn"] }
+  "pageturn": {
+    "sounds": [
+      "equinemagic:pageturn"
+    ]
+  }
 }

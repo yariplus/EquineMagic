@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:block_chroma"
+  ],
+  "result": {
+    "id": "equinemagic:equine_gem_chroma",
+    "count": 9
+  }
+}

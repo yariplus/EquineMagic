@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:equine_dust_spectra_impure",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "equinemagic:dust_silky",
+    "count": 8
+  }
+}

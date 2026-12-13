@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_forest",
+  "features": "equinemagic:everfree_oak",
+  "step": "vegetal_decoration"
+}

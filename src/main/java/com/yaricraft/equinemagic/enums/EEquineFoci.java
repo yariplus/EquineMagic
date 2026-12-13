@@ -1,31 +1,45 @@
 package com.yaricraft.equinemagic.enums;
 
-import com.yaricraft.equinemagic.util.StringHelper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
-/**
- * Created by Yari on 11/1/2014.
- */
-public enum EEquineFoci
-{
-    PONY      (StringHelper.Color.AQUA  + "Pony"),
-    PEGASUS   (StringHelper.Color.GOLD  + "Pegasus"),
-    UNICORN   (StringHelper.Color.LIGHT_PURPLE + "Unicorn"),
-    PEGACORN  (StringHelper.Color.GOLD  + "Pegasus" + StringHelper.Color.GRAY + "," + StringHelper.Color.LIGHT_PURPLE + " Unicorn"),
-    EQUICORN  (StringHelper.Color.AQUA  + "Pony"    + StringHelper.Color.GRAY + "," + StringHelper.Color.LIGHT_PURPLE + " Unicorn"),
-    PEGAQUINE (StringHelper.Color.GOLD  + "Pegasus" + StringHelper.Color.GRAY + "," + StringHelper.Color.AQUA         + " Pony"),
-    ELEMENTAL (StringHelper.Color.WHITE + "Elemental"),
-    CHAOTIC   (StringHelper.Color.GREEN + "Chaotic"),
-    SHADOW    (StringHelper.Color.DARK_PURPLE  + "Shadow");
+/** The kind of equine magic an item or block is attuned to. Shown on its tooltip. */
+public enum EEquineFoci {
+    PONY(ChatFormatting.AQUA),
+    PEGASUS(ChatFormatting.GOLD),
+    UNICORN(ChatFormatting.LIGHT_PURPLE),
+    PEGACORN(ChatFormatting.GOLD, ChatFormatting.LIGHT_PURPLE),
+    EQUICORN(ChatFormatting.AQUA, ChatFormatting.LIGHT_PURPLE),
+    PEGAQUINE(ChatFormatting.GOLD, ChatFormatting.AQUA),
+    ELEMENTAL(ChatFormatting.WHITE),
+    CHAOTIC(ChatFormatting.GREEN),
+    SHADOW(ChatFormatting.DARK_PURPLE);
 
-    private final String text;
+    private final ChatFormatting[] colors;
 
-    EEquineFoci(String text)
-    {
-        this.text = text;
+    EEquineFoci(ChatFormatting... colors) {
+        this.colors = colors;
     }
 
-    @Override
-    public String toString() {
+    private static String nameOf(ChatFormatting color) {
+        return switch (color) {
+            case AQUA -> "pony";
+            case GOLD -> "pegasus";
+            case LIGHT_PURPLE -> "unicorn";
+            case WHITE -> "elemental";
+            case GREEN -> "chaotic";
+            default -> "shadow";
+        };
+    }
+
+    /** The coloured focus name, e.g. "Pegasus, Unicorn" for a mixed focus. */
+    public MutableComponent displayName() {
+        MutableComponent text = Component.empty();
+        for (int i = 0; i < colors.length; i++) {
+            if (i > 0) text.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
+            text.append(Component.translatable("focus.equinemagic." + nameOf(colors[i])).withStyle(colors[i]));
+        }
         return text;
     }
 }

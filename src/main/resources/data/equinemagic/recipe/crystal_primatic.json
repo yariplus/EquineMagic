@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "minecraft:obsidian",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    " O ",
+    "ODO",
+    " O "
+  ],
+  "result": {
+    "id": "equinemagic:crystal_primatic"
+  }
+}

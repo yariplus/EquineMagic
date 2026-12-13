@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "equinemagic:block/equine_leaves"
+  }
+}

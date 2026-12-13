@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "equinemagic:ore_opal",
+    "equinemagic:ore_zircon",
+    "equinemagic:ore_dolomite",
+    "equinemagic:ore_spectra"
+  ],
+  "step": "underground_ores"
+}

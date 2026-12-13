@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "equinemagic:block/equine_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "equinemagic:block/equine_log"
+    },
+    "axis=z": {
+      "model": "equinemagic:block/equine_log_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,60 +1,71 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        maven {
-            name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
         }
-        maven {
-            name = "sonatype"
-            url = "https://oss.sonatype.org/content/repositories/snapshots/"
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = "gameTestServer"
+        }
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            logLevel = org.slf4j.event.Level.INFO
         }
     }
-    dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
     }
 }
 
-allprojects {
-    apply plugin: 'forge'
-    group = "com.yaricraft.equinemagic"
+sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-    minecraft {
-        version = "1.7.10-10.13.0.1207"
-        runDir = "./run"
-    }
-
-    processResources {
-        // this will ensure that this task is redone when the versions change.
-        inputs.property "version", project.version
-        inputs.property "mcversion", project.minecraft.version
-        inputs.property "revision", versionBuild
-
-        // replace stuff in mcmod.info, nothing else
-        from(sourceSets.main.resources.srcDirs) {
-            include 'mcmod.info'
-
-            // replace version and mcversion
-            expand 'version':project.version, 'mcversion':project.minecraft.version, 'revision':versionBuild
-        }
-
-        // copy everything else, thats not the mcmod.info
-        from(sourceSets.main.resources.srcDirs) {
-            exclude 'mcmod.info'
-        }
-    }
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version: minecraft_version,
+            neo_version      : neo_version,
+            mod_id           : mod_id,
+            mod_name         : mod_name,
+            mod_license      : mod_license,
+            mod_version      : mod_version,
+            mod_authors      : mod_authors,
+            mod_description  : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
 }
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
 
-archivesBaseName = "EquineMagic"
-version = String.format("%s-%s.%s.%s-B%s", mcversion, versionMajor, versionMinor, versionRevision, versionBuild)
-
-minecraft {
-    // Replace the version string
-    replace "@VERSION@", project.version
-}
-
-dependencies {
-    compile files("jars/CoFHCore-[1.7.10]3.0.0B6-32.jar")
-    // compile files("jars/NotEnoughItems-1.7.10-1.0.3.64-universal.jar")
-    // compile files("jars/OpenModsLib-1.7.10-0.6-snapshot-231.jar")
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }

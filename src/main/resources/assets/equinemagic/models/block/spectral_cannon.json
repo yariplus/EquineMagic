@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "equinemagic:block/spectral_cannon",
+    "front": "equinemagic:block/spectral_active",
+    "side": "equinemagic:block/spectral_cannon"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "equinemagic:block_decor_0",
+    "S": "equinemagic:equine_dust_spectra"
+  },
+  "pattern": [
+    " D ",
+    "DSD",
+    " D "
+  ],
+  "result": {
+    "id": "equinemagic:cloudavator",
+    "count": 4
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "equinemagic:block/log_top",
+    "side": "equinemagic:block/log_side"
+  }
+}

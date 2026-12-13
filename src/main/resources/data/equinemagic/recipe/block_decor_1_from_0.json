@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "equinemagic:block_decor_0"
+  ],
+  "result": {
+    "id": "equinemagic:block_decor_1"
+  },
+  "group": "decorium"
+}
