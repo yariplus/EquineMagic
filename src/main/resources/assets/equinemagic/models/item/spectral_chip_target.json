@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "equinemagic:item/spectral_chip_target"
+  }
+}

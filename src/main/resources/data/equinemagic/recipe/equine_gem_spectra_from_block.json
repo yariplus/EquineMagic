@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:block_spectra"
+  ],
+  "result": {
+    "id": "equinemagic:equine_gem_spectra",
+    "count": 9
+  }
+}

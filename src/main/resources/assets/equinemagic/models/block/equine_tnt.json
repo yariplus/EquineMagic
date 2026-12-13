@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "equinemagic:block/equine_tnt_top",
+    "bottom": "equinemagic:block/equine_tnt_bottom",
+    "side": "equinemagic:block/equine_tnt_front"
+  }
+}

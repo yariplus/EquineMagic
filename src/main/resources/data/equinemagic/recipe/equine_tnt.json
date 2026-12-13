@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "#minecraft:sand",
+    "S": "equinemagic:dust_silky_gunpowder"
+  },
+  "pattern": [
+    "SDS",
+    "DSD",
+    "SDS"
+  ],
+  "result": {
+    "id": "equinemagic:equine_tnt"
+  }
+}

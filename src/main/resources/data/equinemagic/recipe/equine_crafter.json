@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "equinemagic:block_decor_0",
+    "P": "minecraft:piston",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:crafting_table"
+  },
+  "pattern": [
+    "III",
+    "PCP",
+    "DDD"
+  ],
+  "result": {
+    "id": "equinemagic:equine_crafter"
+  }
+}

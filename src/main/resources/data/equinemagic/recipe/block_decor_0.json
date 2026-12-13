@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": "equinemagic:equine_dust_chroma",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "SDS",
+    "DSD",
+    "SDS"
+  ],
+  "result": {
+    "id": "equinemagic:block_decor_0",
+    "count": 32
+  }
+}

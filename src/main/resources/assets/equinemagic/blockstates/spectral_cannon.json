@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "equinemagic:block/spectral_cannon"
+    },
+    "facing=east": {
+      "model": "equinemagic:block/spectral_cannon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "equinemagic:block/spectral_cannon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "equinemagic:block/spectral_cannon",
+      "y": 270
+    }
+  }
+}

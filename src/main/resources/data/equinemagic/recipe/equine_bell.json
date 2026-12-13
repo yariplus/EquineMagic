@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "equinemagic:crystal_primatic"
+  },
+  "pattern": [
+    " I ",
+    "ICI",
+    "I I"
+  ],
+  "result": {
+    "id": "equinemagic:equine_bell"
+  }
+}

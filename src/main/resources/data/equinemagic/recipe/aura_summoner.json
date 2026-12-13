@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "equinemagic:elemental_shard_blue",
+    "equinemagic:elemental_shard_green",
+    "equinemagic:elemental_shard_red",
+    "equinemagic:elemental_shard_orange",
+    "equinemagic:elemental_shard_pink",
+    "equinemagic:elemental_shard_violet"
+  ],
+  "result": {
+    "id": "equinemagic:aura_summoner"
+  }
+}

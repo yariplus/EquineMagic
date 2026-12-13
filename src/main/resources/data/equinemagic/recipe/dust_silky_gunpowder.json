@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "equinemagic:dust_silky",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "equinemagic:dust_silky_gunpowder"
+  }
+}

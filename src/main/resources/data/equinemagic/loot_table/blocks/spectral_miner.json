@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "equinemagic:spectral_miner",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "include": [
+                "equinemagic:stored_spectra"
+              ],
+              "source": "block_entity"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "equinemagic:blocks/spectral_miner"
+}
