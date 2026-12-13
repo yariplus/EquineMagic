@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * that pattern stands for and pops it out of its top.
  */
 public class EquineCrafterBlockEntity extends SpectralBlockEntity {
-    private static final int DUST = 0;
-    private static final int PATTERN = 1;
+    public static final int DUST = 0;
+    public static final int PATTERN = 1;
 
     public EquineCrafterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.EQUINE_CRAFTER.get(), pos, state, 2);
