@@ -121,6 +121,7 @@
   "message.equinemagic.crafter.pattern": "  Pattern: %s",
   "message.equinemagic.crafter.placed_dust": "You place the Chroma Dust in the fabricator.",
   "message.equinemagic.crafter.placed_pattern": "You place the pattern in the fabricator.",
+  "message.equinemagic.focus.changed": "Your focus is now %s.",
   "message.equinemagic.manipulator.active": "The machine is running.",
   "message.equinemagic.manipulator.active_no_chip": "Chips cannot be installed while the machine is running.",
   "message.equinemagic.manipulator.chips": "%s chip(s) installed.",

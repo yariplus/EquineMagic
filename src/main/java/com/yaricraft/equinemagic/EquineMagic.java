@@ -1,6 +1,7 @@
 package com.yaricraft.equinemagic;
 
 import com.yaricraft.equinemagic.gametest.EquineMagicTests;
+import com.yaricraft.equinemagic.gametest.FocusTests;
 import com.yaricraft.equinemagic.handler.DropHandler;
 import com.yaricraft.equinemagic.handler.PlayerHandler;
 import com.yaricraft.equinemagic.network.CloudavatorPayload;
@@ -29,6 +30,7 @@ public class EquineMagic {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        FocusTests.init();
         ModDataComponents.COMPONENTS.register(modBus);
         EquineMagicTests.register(modBus);
 
