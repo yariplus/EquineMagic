@@ -113,6 +113,7 @@
   "message.equinemagic.cauldron.not_enough_fluid": "There is not enough Spectra to fill a bucket.",
   "message.equinemagic.cauldron.placed_dust": "You place the dust in the cauldron.",
   "message.equinemagic.cauldron.spectra": "The cauldron holds %s mB of Spectra.",
+  "message.equinemagic.cloud.protected": "This cloudavator is protected by its owner's remote.",
   "message.equinemagic.crafter.contains": "The fabricator contains:",
   "message.equinemagic.crafter.dust": "  Chroma Dust x%s",
   "message.equinemagic.crafter.empty": "The fabricator is empty.",
@@ -140,5 +141,6 @@
   "tooltip.equinemagic.stored_spectra": "Spectra: %s mB",
   "tooltip.equinemagic.upgrade.dimensional": "Crosses dimensions",
   "tooltip.equinemagic.upgrade.memory": "Remembers its cloud",
+  "tooltip.equinemagic.upgrade.protection": "Protects its cloud",
   "tooltip.equinemagic.upgrade.range": "Range: %s blocks"
 }
