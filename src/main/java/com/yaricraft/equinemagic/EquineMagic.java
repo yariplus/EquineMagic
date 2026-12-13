@@ -3,6 +3,7 @@ package com.yaricraft.equinemagic;
 import com.yaricraft.equinemagic.gametest.CloudRemoteTests;
 import com.yaricraft.equinemagic.gametest.EquineMagicTests;
 import com.yaricraft.equinemagic.gametest.MachineSyncTests;
+import com.yaricraft.equinemagic.handler.CloudAnchorHandler;
 import com.yaricraft.equinemagic.handler.CloudProtectionHandler;
 import com.yaricraft.equinemagic.handler.DropHandler;
 import com.yaricraft.equinemagic.handler.PlayerHandler;
@@ -48,5 +49,6 @@ public class EquineMagic {
         NeoForge.EVENT_BUS.register(DropHandler.class);
         NeoForge.EVENT_BUS.register(PlayerHandler.class);
         NeoForge.EVENT_BUS.register(CloudProtectionHandler.class);
+        NeoForge.EVENT_BUS.register(CloudAnchorHandler.class);
     }
 }

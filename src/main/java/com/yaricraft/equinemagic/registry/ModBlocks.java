@@ -11,6 +11,7 @@ import com.yaricraft.equinemagic.block.SpectralCauldronBlock;
 import com.yaricraft.equinemagic.block.SpectralMinerBlock;
 import com.yaricraft.equinemagic.enums.EEquineGem;
 import com.yaricraft.equinemagic.enums.EEquineOre;
+import com.yaricraft.equinemagic.item.AnchoredBlockItem;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -80,7 +81,7 @@ public final class ModBlocks {
     /** Registers a block together with the item that places it. */
     private static <B extends Block> DeferredBlock<B> register(String name, Function<BlockBehaviour.Properties, B> factory, Supplier<BlockBehaviour.Properties> properties) {
         DeferredBlock<B> block = BLOCKS.registerBlock(name, factory, properties);
-        ModItems.ITEMS.registerSimpleBlockItem(block);
+        ModItems.ITEMS.registerItem(name, p -> new AnchoredBlockItem(block.get(), p), p -> p.useBlockDescriptionPrefix());
         return block;
     }
 
