@@ -50,7 +50,9 @@ public record CloudavatorPayload(boolean up) implements CustomPacketPayload {
     /**
      * Finds the solid block to land on in the column of {@code from}: going down, the first with
      * headroom over it; going up, the first with headroom over it that lies above {@code from}.
-     * Fluid does not count as headroom. Returns {@link Integer#MIN_VALUE} if there is none.
+     * The headroom must be free of fluid, so a floor that is flooded with water or lava, or has
+     * fluid within the space the rider would occupy, is passed over. Returns
+     * {@link Integer#MIN_VALUE} if there is none.
      */
     public static int findFloor(Level level, BlockPos from, boolean up) {
         BlockPos.MutableBlockPos pos = from.mutable();
@@ -62,7 +64,10 @@ public record CloudavatorPayload(boolean up) implements CustomPacketPayload {
                 if (state.isSolidRender()) {
                     clear = 0;
                     lastSolid = y;
-                } else if (state.getFluidState().isEmpty()) {
+                } else if (!state.getFluidState().isEmpty()) {
+                    clear = 0;
+                    lastSolid = Integer.MIN_VALUE;
+                } else {
                     clear++;
                     if (clear > HEADROOM && lastSolid != Integer.MIN_VALUE) return lastSolid;
                 }
@@ -73,7 +78,9 @@ public record CloudavatorPayload(boolean up) implements CustomPacketPayload {
                 if (state.isSolidRender()) {
                     if (clear > HEADROOM) return y;
                     clear = 0;
-                } else if (state.getFluidState().isEmpty()) {
+                } else if (!state.getFluidState().isEmpty()) {
+                    clear = 0;
+                } else {
                     clear++;
                 }
             }
