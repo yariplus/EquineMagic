@@ -74,7 +74,7 @@ public class EquineMagicClient {
         NeoForge.EVENT_BUS.addListener(EquineMagicClient::addTooltip);
     }
 
-    /** The magic, chaos and darkness bars in the bottom left corner. */
+    /** The magic, chaos and darkness bars in the bottom left corner, with the player's focus named above them. */
     private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!hudVisible || minecraft.player == null) return;
@@ -84,6 +84,7 @@ public class EquineMagicClient {
         graphics.blit(RenderPipelines.GUI_TEXTURED, HUD_TEXTURE, 47, top + 30, 100, 0, 1 + data.magic(), 4, 256, 256);
         graphics.blit(RenderPipelines.GUI_TEXTURED, HUD_TEXTURE, 47, top + 35, 100, 4, 1 + data.chaos(), 4, 256, 256);
         graphics.blit(RenderPipelines.GUI_TEXTURED, HUD_TEXTURE, 47, top + 40, 100, 8, 1 + data.darkness() / 50, 4, 256, 256);
+        graphics.text(minecraft.font, data.focus().displayName(), 4, top - minecraft.font.lineHeight - 1, 0xFFFFFFFF, true);
     }
 
     private static void clientTick() {

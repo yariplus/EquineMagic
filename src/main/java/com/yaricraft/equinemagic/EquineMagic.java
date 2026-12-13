@@ -31,6 +31,7 @@ public class EquineMagic {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        com.yaricraft.equinemagic.gametest.FocusTests.init();
         ModDataComponents.COMPONENTS.register(modBus);
         EquineMagicTests.register(modBus);
 

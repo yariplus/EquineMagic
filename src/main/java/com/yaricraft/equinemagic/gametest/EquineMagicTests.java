@@ -71,7 +71,7 @@ public final class EquineMagicTests {
         return Identifier.fromNamespaceAndPath(EquineMagic.MODID, path);
     }
 
-    private static Player playerHolding(GameTestHelper helper, ItemStack stack) {
+    static Player playerHolding(GameTestHelper helper, ItemStack stack) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return player;
