@@ -13,10 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * An equine statue. Using it with an empty hand moves the player's focus on to the next
- * selectable one; breaking it darkens whoever broke it.
- */
+/** Breaking an equine statue darkens whoever broke it. */
 public class EquineStatueBlock extends Block {
     public static final int DARKNESS_ON_BREAK = 50;
 
@@ -30,6 +27,7 @@ public class EquineStatueBlock extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    /** Using the statue moves the player's focus on to the next selectable one. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
