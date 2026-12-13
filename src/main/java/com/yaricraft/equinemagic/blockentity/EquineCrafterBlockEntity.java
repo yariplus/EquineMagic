@@ -36,6 +36,7 @@ public class EquineCrafterBlockEntity extends SpectralBlockEntity {
         if (pattern == Items.COMPASS) return ESpectralChip.AREA;
         if (pattern == Items.ENDER_PEARL) return ESpectralChip.VORTEX;
         if (pattern == Items.TARGET) return ESpectralChip.TARGET;
+        if (pattern == Items.LEAD) return ESpectralChip.HELIX;
         return null;
     }
 

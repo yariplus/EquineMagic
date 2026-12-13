@@ -8,18 +8,29 @@ import com.yaricraft.equinemagic.registry.ModBlocks;
 import com.yaricraft.equinemagic.registry.ModDataComponents;
 import com.yaricraft.equinemagic.registry.ModItems;
 import com.yaricraft.equinemagic.world.CloudProtection;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Tests of the cloud remote and its upgrade chips. */
 public final class CloudRemoteTests {
@@ -37,6 +48,9 @@ public final class CloudRemoteTests {
         EquineMagicTests.add("protected_cloud_resists_other_players", 20, CloudRemoteTests::protectedCloudResistsOtherPlayers);
         EquineMagicTests.add("protected_cloud_survives_explosion", 20, CloudRemoteTests::protectedCloudSurvivesExplosion);
         EquineMagicTests.add("protected_cloud_stops_piston", 40, CloudRemoteTests::protectedCloudStopsPiston);
+        EquineMagicTests.add("remote_follows_entity", 20, CloudRemoteTests::remoteFollowsEntity);
+        EquineMagicTests.add("remote_follows_carried_block", 20, CloudRemoteTests::remoteFollowsCarriedBlock);
+        EquineMagicTests.add("remote_launches_cloud_where_holder_looks", 20, CloudRemoteTests::remoteLaunchesCloudWhereHolderLooks);
     }
 
     private static ItemStack chip(ESpectralChip chip, int count) {
@@ -52,6 +66,14 @@ public final class CloudRemoteTests {
         EquineMagicPlayer.DEFAULT.withMagic(EquineMagicPlayer.MAX_MAGIC).set(player);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CLOUD_REMOTE.get()));
         return player;
+    }
+
+    private static int count(ServerPlayer player, Item item) {
+        int count = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(item)) count += player.getInventory().getItem(i).getCount();
+        }
+        return count;
     }
 
     private static void useRemote(ServerPlayer player) {
@@ -86,7 +108,7 @@ public final class CloudRemoteTests {
         helper.assertTrue(!CloudRemoteItem.applyUpgrade(remote, silk), "a silk chip is not a remote upgrade");
         helper.assertValueEqual(silk.getCount(), 1, "silk chips left");
 
-        helper.assertValueEqual(CloudRemoteItem.upgrades(remote), new CloudRemoteUpgrades(3, true, false, false), "upgrades fitted");
+        helper.assertValueEqual(CloudRemoteItem.upgrades(remote), new CloudRemoteUpgrades(3, true, false, false, false, false), "upgrades fitted");
         helper.succeed();
     }
 
@@ -233,5 +255,93 @@ public final class CloudRemoteTests {
             CloudProtection.get(helper.getLevel()).release(helper.absolutePos(guarded));
             helper.succeed();
         });
+    }
+
+    /** A remote attached to a creature returns its holder to wherever the creature has gone. */
+    private static void remoteFollowsEntity(GameTestHelper helper) {
+        ServerPlayer player = playerWithRemote(helper);
+        ItemStack remote = player.getMainHandItem();
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 2));
+
+        helper.assertTrue(!CloudRemoteItem.followEntity(player, remote, pig), "a remote without a helix chip should not attach");
+        helper.assertTrue(CloudRemoteItem.applyUpgrade(remote, chip(ESpectralChip.HELIX, 1)), "a helix chip should fit");
+        helper.assertTrue(CloudRemoteItem.followEntity(player, remote, pig), "a remote with a helix chip should attach");
+
+        BlockPos moved = helper.absolutePos(new BlockPos(5, 3, 5));
+        pig.teleportTo(moved.getX() + 0.5, moved.getY(), moved.getZ() + 0.5);
+        useRemote(player);
+        helper.assertValueEqual(player.blockPosition(), moved, "player after returning to the creature");
+
+        helper.assertTrue(CloudRemoteItem.followEntity(player, remote, pig), "the remote should attach again");
+        pig.discard();
+        BlockPos before = player.blockPosition();
+        useRemote(player);
+        helper.assertValueEqual(player.blockPosition(), before, "player when the creature is gone");
+        finish(helper, player);
+    }
+
+    /** A remote attached to a block finds it again after the block is broken, carried and put down elsewhere. */
+    private static void remoteFollowsCarriedBlock(GameTestHelper helper) {
+        ServerPlayer player = playerWithRemote(helper);
+        ItemStack remote = player.getMainHandItem();
+        ServerLevel level = helper.getLevel();
+        BlockPos first = helper.absolutePos(new BlockPos(3, 1, 3));
+        BlockPos second = helper.absolutePos(new BlockPos(5, 4, 2));
+        level.setBlockAndUpdate(first, ModBlocks.PEDESTAL.get().defaultBlockState());
+        level.setBlockAndUpdate(second.below(), Blocks.STONE.defaultBlockState());
+        BlockPos start = player.blockPosition();
+
+        helper.assertTrue(CloudRemoteItem.applyUpgrade(remote, chip(ESpectralChip.HELIX, 1)), "a helix chip should fit");
+        helper.assertTrue(!CloudRemoteItem.followBlock(player, remote, second.below()), "a vanilla block cannot be followed");
+        helper.assertTrue(CloudRemoteItem.followBlock(player, remote, first), "a pedestal can be followed");
+
+        level.destroyBlock(first, true);
+        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(first).inflate(2),
+                drop -> drop.getItem().is(ModBlocks.PEDESTAL.asItem()));
+        helper.assertValueEqual(drops.size(), 1, "pedestal items dropped");
+        ItemStack carried = drops.get(0).getItem().copy();
+        drops.get(0).discard();
+        helper.assertTrue(carried.has(ModDataComponents.ANCHOR_ID), "the dropped pedestal should carry its anchor id");
+
+        useRemote(player);
+        helper.assertValueEqual(player.blockPosition(), start, "player while the block is carried");
+
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(second), Direction.UP, second, false);
+        ((BlockItem) carried.getItem()).place(new BlockPlaceContext(level, null, InteractionHand.MAIN_HAND, carried, hit));
+        helper.assertTrue(level.getBlockState(second).is(ModBlocks.PEDESTAL.get()), "the pedestal should be placed again");
+
+        useRemote(player);
+        helper.assertValueEqual(player.blockPosition(), second.above(), "player after returning to the moved block");
+        level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+        finish(helper, player);
+    }
+
+    /** Sneak-using a remote with a plane chip puts a cloudavator from the inventory where the holder looks, and connects to it. */
+    private static void remoteLaunchesCloudWhereHolderLooks(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 0, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        ServerPlayer player = playerWithRemote(helper);
+        ItemStack remote = player.getMainHandItem();
+        BlockPos above = helper.absolutePos(floor.above(3));
+        player.teleportTo(above.getX() + 0.5, above.getY(), above.getZ() + 0.5);
+        player.setXRot(90.0F);
+        player.setShiftKeyDown(true);
+        BlockPos target = helper.absolutePos(floor.above());
+
+        useRemote(player);
+        helper.assertBlockPresent(Blocks.AIR, floor.above());
+
+        helper.assertTrue(CloudRemoteItem.applyUpgrade(remote, chip(ESpectralChip.PLANE, 1)), "a plane chip should fit");
+        useRemote(player);
+        helper.assertBlockPresent(Blocks.AIR, floor.above());
+
+        // The mock player is in creative mode; switch its free materials off so the cloudavator is used up.
+        player.getAbilities().instabuild = false;
+        player.getInventory().add(new ItemStack(ModBlocks.CLOUDAVATOR.asItem(), 2));
+        useRemote(player);
+        helper.assertBlockPresent(ModBlocks.CLOUDAVATOR.get(), floor.above());
+        helper.assertValueEqual(remote.get(ModDataComponents.LAST_CLOUD), GlobalPos.of(helper.getLevel().dimension(), target), "cloud the remote is connected to");
+        helper.assertValueEqual(count(player, ModBlocks.CLOUDAVATOR.asItem()), 1, "cloudavators left");
+        finish(helper, player);
     }
 }
