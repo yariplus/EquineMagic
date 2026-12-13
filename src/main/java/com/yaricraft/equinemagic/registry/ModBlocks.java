@@ -4,6 +4,8 @@ import com.yaricraft.equinemagic.EquineMagic;
 import com.yaricraft.equinemagic.block.BellOfFateBlock;
 import com.yaricraft.equinemagic.block.EquineCrafterBlock;
 import com.yaricraft.equinemagic.block.EquineStatueBlock;
+import com.yaricraft.equinemagic.block.ModShapes;
+import com.yaricraft.equinemagic.block.ShapedBlock;
 import com.yaricraft.equinemagic.block.SpectralCannonBlock;
 import com.yaricraft.equinemagic.block.SpectralCauldronBlock;
 import com.yaricraft.equinemagic.block.SpectralMinerBlock;
@@ -65,7 +67,7 @@ public final class ModBlocks {
     public static final DeferredBlock<SpectralCannonBlock> SPECTRAL_CANNON = register("spectral_cannon", SpectralCannonBlock::new, ModBlocks::machine);
     public static final DeferredBlock<Block> CLOUDAVATOR = register("cloudavator", Block::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(2.0F).sound(SoundType.WOOL));
-    public static final DeferredBlock<Block> PEDESTAL = register("pedestal", Block::new, ModBlocks::machine);
+    public static final DeferredBlock<ShapedBlock> PEDESTAL = register("pedestal", p -> new ShapedBlock(p, ModShapes.PEDESTAL), ModBlocks::machine);
 
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).requiresCorrectToolForDrops();

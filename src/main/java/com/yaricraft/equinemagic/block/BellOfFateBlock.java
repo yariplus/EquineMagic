@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * The Equine Bell of Fate. Ringing it strikes one random living thing nearby and darkens the
  * ringer. A zombie or skeleton killed by the toll leaves gems or elemental shards under the bell.
  */
-public class BellOfFateBlock extends Block {
+public class BellOfFateBlock extends ShapedBlock {
     private static final EElementalShard[] ZOMBIE_SHARDS = {EElementalShard.BLUE, EElementalShard.RED, EElementalShard.PINK,
             EElementalShard.VIOLET, EElementalShard.ORANGE, EElementalShard.GREEN};
     public static final int DARKNESS_PER_RING = 50;
@@ -34,7 +34,7 @@ public class BellOfFateBlock extends Block {
     public static final int FATED_DARKNESS = 250;
 
     public BellOfFateBlock(Properties properties) {
-        super(properties);
+        super(properties, ModShapes.BELL);
     }
 
     @Override
