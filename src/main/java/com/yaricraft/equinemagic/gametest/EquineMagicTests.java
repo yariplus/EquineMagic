@@ -14,6 +14,7 @@ import com.yaricraft.equinemagic.player.EquineMagicPlayer;
 import com.yaricraft.equinemagic.registry.ModBlocks;
 import com.yaricraft.equinemagic.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -22,6 +23,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * In-game tests, run headless by {@code ./gradlew runGameTestServer}. Each runs in its own copy
- * of the empty 7x9x7 {@code equinemagic:test_room} structure.
+ * of the empty 7x14x7 {@code equinemagic:test_room} structure.
  */
 public final class EquineMagicTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, EquineMagic.MODID);
@@ -45,6 +47,8 @@ public final class EquineMagicTests {
         add("crafter_fabricates_chip", 40, EquineMagicTests::crafterFabricatesChip);
         add("bell_darkens_ringer", 20, EquineMagicTests::bellDarkensRinger);
         add("cloudavator_finds_floors", 20, EquineMagicTests::cloudavatorFindsFloors);
+        add("cloudavator_skips_lava_below", 20, EquineMagicTests::cloudavatorSkipsLavaBelow);
+        add("cloudavator_skips_lava_above", 20, EquineMagicTests::cloudavatorSkipsLavaAbove);
     }
 
     private EquineMagicTests() {}
@@ -116,6 +120,40 @@ public final class EquineMagicTests {
         helper.assertValueEqual(up, helper.absolutePos(upper).getY(), "floor above");
         int down = CloudavatorPayload.findFloor(helper.getLevel(), helper.absolutePos(upper), false);
         helper.assertValueEqual(down, helper.absolutePos(lower).getY(), "floor below");
+        helper.succeed();
+    }
+
+    /** Builds a one-block basin at {@code floor} holding a lava source, so the lava cannot flow. */
+    private static void lavaPool(GameTestHelper helper, BlockPos floor) {
+        helper.setBlock(floor, Blocks.STONE);
+        for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(floor.above().relative(side), Blocks.GLASS);
+        helper.setBlock(floor.above(), Blocks.LAVA);
+    }
+
+    /** Going down, a floor covered by lava is passed over for the dry floor beneath it. */
+    private static void cloudavatorSkipsLavaBelow(GameTestHelper helper) {
+        BlockPos cloud = new BlockPos(3, 13, 3);
+        BlockPos flooded = new BlockPos(3, 7, 3);
+        BlockPos dry = new BlockPos(3, 2, 3);
+        helper.setBlock(cloud, ModBlocks.CLOUDAVATOR.get());
+        lavaPool(helper, flooded);
+        helper.setBlock(dry, Blocks.STONE);
+        helper.assertValueEqual(helper.getLevel().getFluidState(helper.absolutePos(flooded.above())).is(FluidTags.LAVA), true, "lava on the flooded floor");
+        int down = CloudavatorPayload.findFloor(helper.getLevel(), helper.absolutePos(cloud), false);
+        helper.assertValueEqual(down, helper.absolutePos(dry).getY(), "floor below");
+        helper.succeed();
+    }
+
+    /** Going up, a floor covered by lava is passed over for the dry floor above it. */
+    private static void cloudavatorSkipsLavaAbove(GameTestHelper helper) {
+        BlockPos cloud = new BlockPos(3, 0, 3);
+        BlockPos flooded = new BlockPos(3, 2, 3);
+        BlockPos dry = new BlockPos(3, 9, 3);
+        helper.setBlock(cloud, ModBlocks.CLOUDAVATOR.get());
+        lavaPool(helper, flooded);
+        helper.setBlock(dry, Blocks.STONE);
+        int up = CloudavatorPayload.findFloor(helper.getLevel(), helper.absolutePos(cloud), true);
+        helper.assertValueEqual(up, helper.absolutePos(dry).getY(), "floor above");
         helper.succeed();
     }
 }
